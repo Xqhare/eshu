@@ -49,6 +49,8 @@ pub struct Cli<'a> {
     pub(crate) author: String,
     /// The publish date of the program, ONLY RELEVANT FOR MANPAGES
     pub(crate) publish_date: String,
+    /// Flags available on the root CLI and every subcommand
+    pub(crate) global_flags: Vec<CliFlag>,
 }
 
 impl<'a> Cli<'a> {

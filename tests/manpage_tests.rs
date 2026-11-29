@@ -79,3 +79,40 @@ fn test_make_manpage_simple() {
     // Check author
     assert!(manpage.contains(".SH AUTHOR\nJane Doe <jane@example.com>"));
 }
+
+#[test]
+fn test_make_manpage_with_global_flags() {
+    let verbose = CliFlag::new("verbose")
+        .with_flag_char('v')
+        .with_about("verbose output", "Enable verbose logging.")
+        .build()
+        .unwrap();
+
+    let cli = Cli::new("test-cli")
+        .with_version("1.2.3")
+        .with_about("CLI with global flags.")
+        .add_global_flag(verbose.clone())
+        .add_command(Rc::new(
+            CliCmd::new("status")
+                .with_about("Show status", "Shows current status.")
+                .add_flag(verbose)
+                .add_flag(
+                    CliFlag::new("detailed")
+                        .with_flag_char('d')
+                        .with_about("Detailed output", "Provide more detailed output.")
+                        .build()
+                        .unwrap(),
+                )
+                .build()
+                .unwrap(),
+        ))
+        .try_parse_custom(vec!["test-cli".to_string()])
+        .unwrap();
+
+    let manpage = cli.make_manpage();
+
+    assert!(manpage.contains(".SH GLOBAL FLAGS"));
+    // Global flag is documented once under .SH GLOBAL FLAGS, not repeated in .SH FLAGS or .SS FLAGS
+    assert_eq!(manpage.matches("\\fB\\-\\-verbose\\fR").count(), 1);
+    assert!(manpage.contains("\\fB\\-d\\fR, \\fB\\-\\-detailed\\fR"));
+}

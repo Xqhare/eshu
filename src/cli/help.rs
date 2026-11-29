@@ -24,29 +24,55 @@ pub fn help(cli: &Cli) -> String {
     out.buffer
 }
 
+fn is_global_flag(flag: &CliFlag, global_flags: &[CliFlag]) -> bool {
+    global_flags
+        .iter()
+        .any(|global_flag| global_flag.long_flag == flag.long_flag)
+}
+
 fn make_body(cli: &Cli, out: &mut TermWriter) {
     out.push_str(&cli.about);
     out.push_str(SECTION_BREAK);
 
-    if !cli.flags.is_empty() {
+    let local_flags: Vec<&CliFlag> = cli
+        .flags
+        .iter()
+        .filter(|flag| !is_global_flag(flag, &cli.global_flags))
+        .collect();
+
+    if !local_flags.is_empty() {
         out.push_str("All available flags:");
         out.push_str(SECTION_BREAK);
-        for flag in &cli.flags {
+        for flag in &local_flags {
             make_flag(flag, out);
             out.push_str(SECTION_BREAK);
         }
         out.buffer
             .truncate(out.buffer.len().saturating_sub(SECTION_BREAK.len()));
     }
+    if !cli.global_flags.is_empty() {
+        if !local_flags.is_empty() {
+            out.push_str(SECTION_BREAK);
+            out.push_str(SECTION_BREAK);
+        }
+        out.push_str("Global flags:");
+        out.push_str(SECTION_BREAK);
+        for global_flag in &cli.global_flags {
+            make_flag(global_flag, out);
+            out.push_str(SECTION_BREAK);
+        }
+        out.buffer
+            .truncate(out.buffer.len().saturating_sub(SECTION_BREAK.len()));
+    }
     if !cli.sub_commands.is_empty() {
-        if !cli.flags.is_empty() {
+        if !local_flags.is_empty() || !cli.global_flags.is_empty() {
             out.push_str(SECTION_BREAK);
             out.push_str(SECTION_BREAK);
         }
         out.push_str("All available commands:");
         out.push_str(SECTION_BREAK);
         for command in &cli.sub_commands {
-            make_subcmd(command.as_ref(), out);
+            make_subcmd(command.as_ref(), &cli.global_flags, out);
             out.push_str(SECTION_BREAK);
         }
         out.buffer
@@ -55,17 +81,21 @@ fn make_body(cli: &Cli, out: &mut TermWriter) {
     out.push_str(SECTION_BREAK);
 }
 
-fn make_subcmd(cmd: &dyn CliCommand, out: &mut TermWriter) {
+fn make_subcmd(cmd: &dyn CliCommand, global_flags: &[CliFlag], out: &mut TermWriter) {
     out.push_str(SPACE);
     out.push_str(&cmd.name());
     out.pad_to_column(1);
     out.wrap_text(&format!("{}\n{}", cmd.short_about(), cmd.long_about()), 1);
     out.push_str(BREAK);
-    let flags = cmd.flags();
-    if !flags.is_empty() {
+    let local_flags: Vec<&CliFlag> = cmd
+        .flags()
+        .iter()
+        .filter(|flag| !is_global_flag(flag, global_flags))
+        .collect();
+    if !local_flags.is_empty() {
         out.push_str("All available flags for this command:");
         out.push_str(SECTION_BREAK);
-        for flag in flags {
+        for flag in local_flags {
             make_flag(flag, out);
             out.push_str(SECTION_BREAK);
         }
@@ -74,14 +104,10 @@ fn make_subcmd(cmd: &dyn CliCommand, out: &mut TermWriter) {
     }
     let sub_commands = cmd.subcommands();
     if !sub_commands.is_empty() {
-        if !flags.is_empty() {
-            out.push_str(SECTION_BREAK);
-            out.push_str(SECTION_BREAK);
-        }
         out.push_str("All available sub-commands for this command:");
         out.push_str(SECTION_BREAK);
         for command in sub_commands {
-            make_subcmd(command.as_ref(), out);
+            make_subcmd(command.as_ref(), global_flags, out);
             out.push_str(SECTION_BREAK);
         }
         out.buffer
@@ -89,7 +115,6 @@ fn make_subcmd(cmd: &dyn CliCommand, out: &mut TermWriter) {
     }
     out.push_str(BREAK);
 }
-
 #[expect(
     clippy::let_underscore_must_use,
     reason = "Dont want to make this error"

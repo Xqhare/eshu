@@ -21,6 +21,7 @@ pub struct CliBuilder<'a> {
     pub(crate) auto_execution: bool,
     pub(crate) author: String,
     pub(crate) publish_date: String,
+    pub(crate) global_flags: Vec<CliFlag>,
 }
 
 impl<'a> CliBuilder<'a> {
@@ -56,6 +57,7 @@ impl<'a> CliBuilder<'a> {
             auto_execution: true,
             author: String::new(),
             publish_date: String::new(),
+            global_flags: Vec::new(),
         }
     }
     /// Sets the author and publish date for the man page
@@ -65,6 +67,86 @@ impl<'a> CliBuilder<'a> {
     pub fn with_author_and_publish_date(mut self, author: String, publish_date: String) -> Self {
         self.author = author;
         self.publish_date = publish_date;
+        self
+    }
+    /// Add a single global flag available on the root CLI and every subcommand.
+    ///
+    /// Global flags are accepted at the root level as well as on every subcommand (including
+    /// nested subcommands), and are documented once in the `Global flags` section of the help
+    /// output and manpage rather than repeated on every command.
+    ///
+    /// Should a command already define a flag with the same long name, `Eshu` assumes the
+    /// behaviour is the same and skips duplicating it.
+    ///
+    /// # Arguments
+    ///
+    /// * `flag` - The global flag to add
+    ///
+    /// # Returns
+    ///
+    /// * `CliBuilder`
+    ///
+    /// # Example
+    /// ```
+    /// use eshu::{Cli, CliFlag};
+    ///
+    /// let verbose = CliFlag::new("verbose")
+    ///     .with_flag_char('v')
+    ///     .with_about("Verbose output", "Print extra debug information.")
+    ///     .build()
+    ///     .unwrap();
+    ///
+    /// let cli = Cli::new("my-cli")
+    ///     .with_version("1.0.0")
+    ///     .add_global_flag(verbose)
+    ///     .try_parse_custom(vec!["my-cli".to_string(), "--verbose".to_string()])
+    ///     .unwrap();
+    /// assert!(cli.is_flag_entered("verbose"));
+    /// ```
+    #[must_use]
+    #[inline]
+    pub fn add_global_flag(mut self, flag: CliFlag) -> Self {
+        self.global_flags.push(flag);
+        self
+    }
+    /// Add multiple global flags available on the root CLI and every subcommand.
+    ///
+    /// Global flags are accepted at the root level as well as on every subcommand (including
+    /// nested subcommands), and are documented once in the `Global flags` section of the help
+    /// output and manpage rather than repeated on every command.
+    ///
+    /// Should a command already define a flag with the same long name, `Eshu` assumes the
+    /// behaviour is the same and skips duplicating it.
+    ///
+    /// # Arguments
+    ///
+    /// * `global_flags` - The global flags to add
+    ///
+    /// # Returns
+    ///
+    /// * `CliBuilder`
+    ///
+    /// # Example
+    /// ```
+    /// use eshu::{Cli, CliFlag};
+    ///
+    /// let verbose = CliFlag::new("verbose")
+    ///     .with_flag_char('v')
+    ///     .with_about("Verbose output", "Print extra debug information.")
+    ///     .build()
+    ///     .unwrap();
+    ///
+    /// let cli = Cli::new("my-cli")
+    ///     .with_version("1.0.0")
+    ///     .with_global_flags(vec![verbose])
+    ///     .try_parse_custom(vec!["my-cli".to_string(), "-v".to_string()])
+    ///     .unwrap();
+    /// assert!(cli.is_flag_entered("verbose"));
+    /// ```
+    #[must_use]
+    #[inline]
+    pub fn with_global_flags(mut self, global_flags: Vec<CliFlag>) -> Self {
+        self.global_flags.extend(global_flags);
         self
     }
     /// Disables the auto execution of subcommands
@@ -238,6 +320,31 @@ impl<'a> CliBuilder<'a> {
                 "eshu::builder",
                 EshuErrorKind::EmptyString("Version must not be empty".to_string()),
             ));
+        }
+        let mut global_flag_names = HashSet::new();
+        let mut global_flag_chars = HashSet::new();
+        for flag in &self.global_flags {
+            if flag.long_flag == "help" || flag.long_flag == "version" {
+                return Err(NemesisError::new(
+                    "eshu::builder",
+                    EshuErrorKind::Duplicate(format!("Duplicate Flag: {}", flag.long_flag)),
+                ));
+            }
+            if !global_flag_names.insert(&flag.long_flag) {
+                return Err(NemesisError::new(
+                    "eshu::builder",
+                    EshuErrorKind::Duplicate(format!("Duplicate Flag: {}", flag.long_flag)),
+                ));
+            }
+            if let Some(c) = flag.flag_char {
+                let duplicate = !global_flag_chars.insert(c);
+                if duplicate {
+                    return Err(NemesisError::new(
+                        "eshu::builder",
+                        EshuErrorKind::Duplicate(format!("Duplicate Short Flag Char: {c}")),
+                    ));
+                }
+            }
         }
         // `help` and `version` are GNU required; they are always present
         // Having no other flags or commands seems like a developer error

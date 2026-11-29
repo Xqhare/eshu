@@ -13,10 +13,24 @@ pub fn generate_roff_manpage(cli: &Cli) -> RoffString {
     make_sh_description(cli, &mut out);
 
     // Top-level Flags
-    if !cli.flags.is_empty() {
+    let local_flags: Vec<&CliFlag> = cli
+        .flags
+        .iter()
+        .filter(|flag| !is_global_flag(flag, &cli.global_flags))
+        .collect();
+    if !local_flags.is_empty() {
         out.push_str(".SH FLAGS");
         out.push_str(BREAK);
-        for flag in &cli.flags {
+        for flag in local_flags {
+            make_flag(flag, &mut out);
+        }
+    }
+
+    // Global Flags
+    if !cli.global_flags.is_empty() {
+        out.push_str(".SH GLOBAL FLAGS");
+        out.push_str(BREAK);
+        for flag in &cli.global_flags {
             make_flag(flag, &mut out);
         }
     }
@@ -26,13 +40,19 @@ pub fn generate_roff_manpage(cli: &Cli) -> RoffString {
         out.push_str(".SH COMMANDS");
         out.push_str(BREAK);
         for command in &cli.sub_commands {
-            make_subcmd(command.as_ref(), &mut out);
+            make_subcmd(command.as_ref(), &cli.global_flags, &mut out);
         }
     }
 
     make_author(cli, &mut out);
 
     out
+}
+
+fn is_global_flag(flag: &CliFlag, global_flags: &[CliFlag]) -> bool {
+    global_flags
+        .iter()
+        .any(|global_flag| global_flag.long_flag == flag.long_flag)
 }
 
 const SPACE: &str = " ";
@@ -147,7 +167,7 @@ fn make_flag(flag: &CliFlag, out: &mut RoffString) {
     clippy::let_underscore_must_use,
     reason = "We don't care about the return value"
 )]
-fn make_subcmd(cmd: &dyn CliCommand, out: &mut RoffString) {
+fn make_subcmd(cmd: &dyn CliCommand, global_flags: &[CliFlag], out: &mut RoffString) {
     out.push_str(".TP");
     out.push_str(BREAK);
     let _ = write!(out, "\\fB{}\\fR", cmd.name());
@@ -173,7 +193,12 @@ fn make_subcmd(cmd: &dyn CliCommand, out: &mut RoffString) {
     }
 
     // Check if there are flags or subcommands inside this command
-    let has_flags = !cmd.flags().is_empty();
+    let local_flags: Vec<&CliFlag> = cmd
+        .flags()
+        .iter()
+        .filter(|flag| !is_global_flag(flag, global_flags))
+        .collect();
+    let has_flags = !local_flags.is_empty();
     let subcmds = cmd.subcommands();
     let has_subcmds = !subcmds.is_empty();
 
@@ -184,7 +209,7 @@ fn make_subcmd(cmd: &dyn CliCommand, out: &mut RoffString) {
         if has_flags {
             out.push_str(".SS FLAGS");
             out.push_str(BREAK);
-            for flag in cmd.flags() {
+            for flag in local_flags {
                 make_flag(flag, out);
             }
         }
@@ -193,7 +218,7 @@ fn make_subcmd(cmd: &dyn CliCommand, out: &mut RoffString) {
             out.push_str(".SS COMMANDS");
             out.push_str(BREAK);
             for subcmd in subcmds {
-                make_subcmd(subcmd.as_ref(), out);
+                make_subcmd(subcmd.as_ref(), global_flags, out);
             }
         }
 

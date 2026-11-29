@@ -199,3 +199,71 @@ fn invalid_flag_name_whitespace() {
         _ => panic!("Expected EshuErrorKind::InvalidFlagName"),
     }
 }
+
+#[test]
+fn duplicate_global_flag_name_error() {
+    let cli = Cli::new("test-cli")
+        .with_version("0.0.0")
+        .add_global_flag(
+            CliFlag::new("verbose")
+                .with_about("v", "v")
+                .build()
+                .unwrap(),
+        )
+        .add_global_flag(
+            CliFlag::new("verbose")
+                .with_about("dup", "dup")
+                .build()
+                .unwrap(),
+        )
+        .try_parse_custom(vec!["test-cli".to_string()]);
+
+    assert!(cli.is_err());
+    let err = cli.unwrap_err();
+    let leaf_err = err.downcast_ref::<eshu::EshuErrorKind>().unwrap();
+    assert!(matches!(leaf_err, eshu::EshuErrorKind::Duplicate(_)));
+}
+
+#[test]
+fn global_flag_short_char_collision_error() {
+    let cli = Cli::new("test-cli")
+        .with_version("0.0.0")
+        .add_flag(
+            CliFlag::new("version-info")
+                .with_flag_char('v')
+                .with_about("vi", "vi")
+                .build()
+                .unwrap(),
+        )
+        .add_global_flag(
+            CliFlag::new("verbose")
+                .with_flag_char('v')
+                .with_about("v", "v")
+                .build()
+                .unwrap(),
+        )
+        .try_parse_custom(vec!["test-cli".to_string()]);
+
+    assert!(cli.is_err());
+    let err = cli.unwrap_err();
+    let leaf_err = err.downcast_ref::<eshu::EshuErrorKind>().unwrap();
+    assert!(matches!(leaf_err, eshu::EshuErrorKind::Duplicate(_)));
+}
+
+#[test]
+fn global_flag_builtin_collision_error() {
+    let cli = Cli::new("test-cli")
+        .with_version("0.0.0")
+        .add_global_flag(
+            CliFlag::new("help")
+                .with_about("custom help", "custom help")
+                .build()
+                .unwrap(),
+        )
+        .try_parse_custom(vec!["test-cli".to_string()]);
+
+    assert!(cli.is_err());
+    let err = cli.unwrap_err();
+    let leaf_err = err.downcast_ref::<eshu::EshuErrorKind>().unwrap();
+    assert!(matches!(leaf_err, eshu::EshuErrorKind::Duplicate(_)));
+}

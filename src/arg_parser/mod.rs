@@ -24,7 +24,16 @@ mod parser;
     clippy::else_if_without_else,
     reason = "Doing nothing is intended here"
 )]
-pub fn parse_args(cli_builder: CliBuilder, params: Vec<String>) -> EshuResult<Cli> {
+pub fn parse_args(mut cli_builder: CliBuilder, params: Vec<String>) -> EshuResult<Cli> {
+    for global_flag in &cli_builder.global_flags {
+        if !cli_builder
+            .flags
+            .iter()
+            .any(|flag| flag.long_flag == global_flag.long_flag)
+        {
+            cli_builder.flags.push(global_flag.clone());
+        }
+    }
     cli_builder.validate_self()?;
 
     let mut entered_flags: BTreeMap<String, (usize, Store)> = BTreeMap::new();
@@ -162,6 +171,7 @@ pub fn parse_args(cli_builder: CliBuilder, params: Vec<String>) -> EshuResult<Cl
         unknown_args,
         stray_positional_args,
         sub_cmd_cli,
+        global_flags: cli_builder.global_flags,
     };
 
     if cli.is_flag_entered("help") {

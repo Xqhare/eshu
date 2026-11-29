@@ -42,6 +42,7 @@ $ tool_name [-a] [-bC] [-d required_arg] [-e [optional_arg]] [-f=required_arg] [
 - End-Of-Flags Marker (`--`)
 - Positional Arguments
 - Subcommands
+- Global Flags
 
 > [!NOTE]
 > Partial long flags are supported as long as they are unique from other long flags.
@@ -111,6 +112,12 @@ Often the term flag, option, and argument are thrown around interchangeably, and
 `Eshu` simplifies this by using a unified flag for its API.
 
 Any flag may be defined to be able to hold values, OR key value pairs as well as defining these values as being either required or optional.
+
+### Global Flags
+
+Flags that should be accepted on the root CLI as well as every subcommand (including nested subcommands) can be registered with [`CliBuilder::add_global_flag`] or [`CliBuilder::with_global_flags`].
+
+Global flags are parsed automatically on the root CLI and on every subcommand, and are documented once in the `Global flags` section of `--help` (and `.SH GLOBAL FLAGS` in generated manpages) instead of being repeated under every command. If a command already defines a flag with the same long name as a global flag, `Eshu` avoids duplicating it.
 
 ### Best Practices Using `Eshu`
 
