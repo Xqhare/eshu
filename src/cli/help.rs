@@ -117,9 +117,8 @@ fn make_header(cli: &Cli, out: &mut TermWriter) {
 fn make_footer(out: &mut TermWriter) {
     out.wrap_text(
         &format!(
-            "This CLI experience is provided by Eshu, version {}.\nFor more information, visit {}",
+            "This CLI experience is provided by Eshu, version {}.\nFor more information, visit https://github.com/Xqhare/eshu",
             env!("CARGO_PKG_VERSION"),
-            env!("CARGO_PKG_HOMEPAGE")
         ),
         0,
     );
