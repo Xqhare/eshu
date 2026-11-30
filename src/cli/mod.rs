@@ -76,6 +76,64 @@ impl<'a> Cli<'a> {
     pub fn new<S: Into<String>>(name: S) -> CliBuilder<'a> {
         CliBuilder::new(name)
     }
+    /// Get a reference to all held flags of the `Cli`.
+    ///
+    /// # Example
+    /// ```
+    /// use eshu::Cli;
+    ///
+    /// let cli = Cli::new("my-cli");
+    /// let flags
+    /// ```
+    #[must_use]
+    pub fn get_flags(&self) -> &Vec<CliFlag> {
+        &self.flags
+    }
+    /// Get a mutable reference to all held flags of the `Cli`.
+    ///
+    /// # Example
+    /// ```
+    /// use eshu::Cli;
+    ///
+    /// let cli = Cli::new("my-cli");
+    /// let flags
+    /// ```
+    #[must_use]
+    pub fn get_flags_mut(&mut self) -> &mut Vec<CliFlag> {
+        &mut self.flags
+    }
+    /// Get a reference to a specific flag.
+    ///
+    /// # Arguments
+    ///
+    /// * `flag_name` - The name of the flag to get (long form, e.g. `--flag-name`)
+    ///
+    /// # Returns
+    ///
+    /// - `None` if the passed in `flag_name` is not the `long_flag` of any held flag.
+    /// - `Some(&CliFlag)` if the passed in `flag_name` matches any held flag.
+    /// ```
+    #[must_use]
+    pub fn get_flag(&self, flag_name: &str) -> Option<&CliFlag> {
+        self.flags.iter().find(|flag| flag.long_flag == flag_name)
+    }
+    /// Get a mutable reference to a specific flag.
+    ///
+    /// # Arguments
+    ///
+    /// * `flag_name` - The name of the flag to get (long form, e.g. `--flag-name`)
+    ///
+    /// # Returns
+    ///
+    /// - `None` if the passed in `flag_name` is not the `long_flag` of any held flag.
+    /// - `Some(&CliFlag)` if the passed in `flag_name` matches any held flag.
+    /// ```
+    #[must_use]
+    pub fn get_flag_mut(&mut self, flag_name: &str) -> Option<&mut CliFlag> {
+        self.flags
+            .iter_mut()
+            .find(|flag| flag.long_flag == flag_name)
+    }
 
     /// Get the stray positional arguments
     ///
