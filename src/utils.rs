@@ -27,7 +27,7 @@ pub fn make_flag(flag: &CliFlag, out: &mut TermWriter) {
     let _ = write!(out, "--{}", flag.long_flag);
 
     out.pad_to_column(2);
-    if flag.storing || flag.long_flag == "help" || flag.long_flag == "verbose" {
+    if flag.storing {
         out.push_str("Usage: ");
         make_flag_syntax(flag, out);
     }

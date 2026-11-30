@@ -222,11 +222,10 @@ fn global_flags_help_documented_once() {
 
     let root_help = cli.make_help_string();
     assert!(root_help.contains("Global flags:"));
-    assert_eq!(root_help.matches("--verbose").count(), 2); // "--verbose" column + "Usage: -v --verbose"
-
+    assert_eq!(root_help.matches("--verbose").count(), 1); // "--verbose" column 
     // Subcommand help also documents global flags once under "Global flags:" and not twice
     let sub_cli = cli.get_subcommand_cli("first").unwrap();
     let sub_help = sub_cli.make_help_string();
     assert!(sub_help.contains("Global flags:"));
-    assert_eq!(sub_help.matches("--verbose").count(), 2);
+    assert_eq!(sub_help.matches("--verbose").count(), 1);
 }
