@@ -77,27 +77,11 @@ impl<'a> Cli<'a> {
         CliBuilder::new(name)
     }
     /// Get a reference to all held flags of the `Cli`.
-    ///
-    /// # Example
-    /// ```
-    /// use eshu::Cli;
-    ///
-    /// let cli = Cli::new("my-cli");
-    /// let flags
-    /// ```
     #[must_use]
     pub fn get_flags(&self) -> &Vec<CliFlag> {
         &self.flags
     }
     /// Get a mutable reference to all held flags of the `Cli`.
-    ///
-    /// # Example
-    /// ```
-    /// use eshu::Cli;
-    ///
-    /// let cli = Cli::new("my-cli");
-    /// let flags
-    /// ```
     #[must_use]
     pub fn get_flags_mut(&mut self) -> &mut Vec<CliFlag> {
         &mut self.flags
