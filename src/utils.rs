@@ -89,7 +89,7 @@ pub(crate) const SECTION_BREAK: &str = "\n\n";
 pub(crate) const SPACE: &str = " ";
 
 /// Maximum text width the `help` message is displayed with. Cannot be changed.
-pub const MAX_HELP_TEXT_WIDTH: u16 = 60;
+pub const MAX_HELP_TEXT_WIDTH: u16 = 90;
 
 impl Indentation {
     /// Create a new indentation instance
