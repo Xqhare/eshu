@@ -97,7 +97,7 @@ impl Indentation {
         let (_, max_width) = terminal_size(stdout().as_raw_fd())
             .unwrap_or((0, MAX_HELP_TEXT_WIDTH))
             .min((0, MAX_HELP_TEXT_WIDTH));
-        let amount = max_width.saturating_div(3).clamp(10, 40) as usize;
+        let amount = max_width.saturating_div(3).clamp(1, 10) as usize;
         Indentation {
             max_width: max_width as usize,
             amount,
