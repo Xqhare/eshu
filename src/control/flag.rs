@@ -4,7 +4,7 @@ use crate::{
     StoreSyntax, StoreType,
     control::builder::CliFlagBuilder,
     error::{EshuErrorKind, EshuResult},
-    utils::{contains_whitespace, starts_with_dash},
+    utils::{TermWriter, contains_whitespace, make_flag, starts_with_dash},
 };
 use nemesis::NemesisError;
 
@@ -38,6 +38,13 @@ pub struct CliFlag {
 }
 
 impl CliFlag {
+    /// Create the help message for this specific flag.
+    #[must_use]
+    pub fn make_help(&self) -> String {
+        let mut out = TermWriter::new(128);
+        make_flag(&self, &mut out);
+        out.buffer
+    }
     /// Create a new flag using the builder
     ///
     /// # Parameters
