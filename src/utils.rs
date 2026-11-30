@@ -30,6 +30,7 @@ pub fn make_flag(flag: &CliFlag, out: &mut TermWriter) {
     out.push_str("Usage: ");
     make_flag_syntax(flag, out);
 
+    out.push_str(BREAK);
     out.pad_to_column(3);
     out.wrap_text(&flag.short_about, 3);
     out.push_str(BREAK);
