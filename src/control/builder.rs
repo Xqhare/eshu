@@ -106,8 +106,8 @@ impl CliFlagBuilder {
     ///     .build(); // build ensures the entire flag built is valid (missing about text here)
     /// assert!(flag.is_err());
     /// ```
-    pub fn change_long_flag(mut self, long_flag: &str) -> CliFlagBuilder {
-        self.long_flag = long_flag.to_string();
+    pub fn change_long_flag<S: Into<String>>(mut self, long_flag: S) -> CliFlagBuilder {
+        self.long_flag = long_flag.into();
         self
     }
     /// Change the about text
@@ -130,9 +130,9 @@ impl CliFlagBuilder {
     ///     .build(); // build ensures the entire flag built is valid (about text is all provided here)
     /// assert!(flag.is_ok());
     /// ```
-    pub fn with_about(mut self, short_about: &str, long_about: &str) -> CliFlagBuilder {
-        self.short_about = short_about.to_string();
-        self.long_about = long_about.to_string();
+    pub fn with_about<S: Into<String>>(mut self, short_about: S, long_about: S) -> CliFlagBuilder {
+        self.short_about = short_about.into();
+        self.long_about = long_about.into();
         self
     }
     /// Change the short about text
@@ -154,8 +154,8 @@ impl CliFlagBuilder {
     ///     .build(); // build ensures the entire flag built is valid (missing long about text here)
     /// assert!(flag.is_err());
     /// ```
-    pub fn with_short_about(mut self, short_about: &str) -> CliFlagBuilder {
-        self.short_about = short_about.to_string();
+    pub fn with_short_about<S: Into<String>>(mut self, short_about: S) -> CliFlagBuilder {
+        self.short_about = short_about.into();
         self
     }
     /// Change the long about text
@@ -177,8 +177,8 @@ impl CliFlagBuilder {
     ///     .build(); // build ensures the entire flag built is valid (missing short about text here)
     /// assert!(flag.is_err());
     /// ```
-    pub fn with_long_about(mut self, long_about: &str) -> CliFlagBuilder {
-        self.long_about = long_about.to_string();
+    pub fn with_long_about<S: Into<String>>(mut self, long_about: S) -> CliFlagBuilder {
+        self.long_about = long_about.into();
         self
     }
     /// Mark the flag as storing required arguments

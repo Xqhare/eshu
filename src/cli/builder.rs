@@ -64,9 +64,13 @@ impl<'a> CliBuilder<'a> {
     ///
     /// # Note
     /// Only relevant for man pages. Not relevant for help output.
-    pub fn with_author_and_publish_date(mut self, author: String, publish_date: String) -> Self {
-        self.author = author;
-        self.publish_date = publish_date;
+    pub fn with_author_and_publish_date<S: Into<String>>(
+        mut self,
+        author: S,
+        publish_date: S,
+    ) -> Self {
+        self.author = author.into();
+        self.publish_date = publish_date.into();
         self
     }
     /// Add a single global flag available on the root CLI and every subcommand.
@@ -221,8 +225,8 @@ impl<'a> CliBuilder<'a> {
     ///     .try_parse();
     /// assert!(cli.is_ok());
     /// ```
-    pub fn with_version(mut self, version: &str) -> Self {
-        self.version = Some(version.to_string());
+    pub fn with_version<S: Into<String>>(mut self, version: S) -> Self {
+        self.version = Some(version.into());
         self
     }
     /// Set the about text of the program
@@ -244,8 +248,8 @@ impl<'a> CliBuilder<'a> {
     ///     .try_parse();
     /// assert!(cli.is_err()); // Not all required fields are set
     /// ```
-    pub fn with_about(mut self, about: &str) -> Self {
-        self.about = about.to_string();
+    pub fn with_about<S: Into<String>>(mut self, about: S) -> Self {
+        self.about = about.into();
         self
     }
     /// Build the command line interface, validate its fields and get & parse the command line arguments passed into the program
