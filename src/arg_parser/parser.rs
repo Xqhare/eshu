@@ -299,8 +299,9 @@ pub fn parse_subcommand<'a>(
         execute = Some(partials[0]);
     }
     if let Some(execute) = execute {
+        let about = format!("{}\n{}", execute.short_about(), execute.long_about());
         let mut inner_cli = Cli::new(execute.name())
-            .with_about(&execute.short_about())
+            .with_about(&about)
             .basic()
             .with_version(&cli.version.clone().unwrap_or_else(|| "0.0.0".to_string()))
             .with_global_flags(cli.global_flags.clone());
