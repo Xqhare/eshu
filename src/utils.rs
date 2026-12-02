@@ -28,6 +28,9 @@ pub fn make_flag(flag: &CliFlag, out: &mut TermWriter) {
 
     out.pad_to_column(2);
     if flag.storing {
+        if !out.buffer.ends_with(' ') {
+            out.buffer.push(' ');
+        }
         out.push_str("Usage: ");
         make_flag_syntax(flag, out);
     }
