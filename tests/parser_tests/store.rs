@@ -1,6 +1,57 @@
 use eshu::{Cli, CliFlag, StoreSyntax, StoreType};
 
 #[test]
+fn negative_values() {
+    let cli = Cli::new("test-cli")
+        .add_flag(
+            CliFlag::new("number")
+                .with_flag_char('n')
+                .with_short_about("numbers")
+                .with_long_about("numbers")
+                .with_required_store(StoreType::Value, StoreSyntax::Detached)
+                .build()
+                .unwrap(),
+        )
+        .add_flag(
+            CliFlag::new("number_opt")
+                .with_short_about("numbers")
+                .with_long_about("numbers")
+                .with_store(StoreType::Value, StoreSyntax::Detached)
+                .build()
+                .unwrap(),
+        )
+        .add_flag(
+            CliFlag::new("number_at")
+                .with_short_about("numbers")
+                .with_long_about("numbers")
+                .with_required_store(StoreType::Value, StoreSyntax::Attached)
+                .build()
+                .unwrap(),
+        )
+        .add_flag(
+            CliFlag::new("number_at_opt")
+                .with_short_about("numbers")
+                .with_long_about("numbers")
+                .with_store(StoreType::Value, StoreSyntax::Attached)
+                .build()
+                .unwrap(),
+        )
+        .with_version("0.0.0")
+        .try_parse_custom(vec![
+            "test-cli".to_string(),
+            "--number".to_string(),
+            "-1".to_string(),
+            "--number_opt".to_string(),
+            "-1".to_string(),
+            "--number_at=-2".to_string(),
+            "--number_at_opt=-2".to_string(),
+        ]);
+    println!("{cli:?}");
+    assert!(cli.is_ok());
+    let cli = cli.unwrap();
+}
+
+#[test]
 fn detached_store() {
     let cli = Cli::new("test-cli")
         .add_flag(
