@@ -1,6 +1,27 @@
 use eshu::{Cli, CliFlag, StoreSyntax, StoreType};
 
 #[test]
+#[ignore = "needs to be fixed"]
+fn no_store() {
+    let cli = Cli::new("test-cli")
+        .add_flag(
+            CliFlag::new("no-store")
+                .with_flag_char('n')
+                .with_short_about("no")
+                .with_long_about("no")
+                .build()
+                .unwrap(),
+        )
+        .with_version("0.0.0")
+        .try_parse_custom(vec![
+            "test-cli".to_string(),
+            "--no-store".to_string(),
+            "value".to_string(),
+        ]);
+    assert!(cli.is_err());
+}
+
+#[test]
 fn negative_values() {
     let cli = Cli::new("test-cli")
         .add_flag(
@@ -56,7 +77,6 @@ fn negative_values() {
             "--float".to_string(),
             "-3.5".to_string(),
         ]);
-    println!("{cli:?}");
     assert!(cli.is_ok());
     let cli = cli.unwrap();
     assert!(cli.is_flag_entered("number"));
