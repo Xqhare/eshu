@@ -21,6 +21,14 @@ fn negative_values() {
                 .unwrap(),
         )
         .add_flag(
+            CliFlag::new("float")
+                .with_short_about("float")
+                .with_long_about("float")
+                .with_required_store(StoreType::Value, StoreSyntax::Detached)
+                .build()
+                .unwrap(),
+        )
+        .add_flag(
             CliFlag::new("number_at")
                 .with_short_about("numbers")
                 .with_long_about("numbers")
@@ -45,10 +53,40 @@ fn negative_values() {
             "-1".to_string(),
             "--number_at=-2".to_string(),
             "--number_at_opt=-2".to_string(),
+            "--float".to_string(),
+            "-3.5".to_string(),
         ]);
     println!("{cli:?}");
     assert!(cli.is_ok());
     let cli = cli.unwrap();
+    assert!(cli.is_flag_entered("number"));
+    assert!(cli.is_flag_entered("number_opt"));
+    assert!(cli.is_flag_entered("number_at"));
+    assert!(cli.is_flag_entered("number_at_opt"));
+    assert!(cli.is_flag_entered("float"));
+    let store = cli.get_flag_store("number").unwrap().as_value().unwrap();
+    assert!(store.len() == 1);
+    assert!(store[0] == "-1");
+    let store = cli
+        .get_flag_store("number_opt")
+        .unwrap()
+        .as_value()
+        .unwrap();
+    assert!(store.len() == 1);
+    assert!(store[0] == "-1");
+    let store = cli.get_flag_store("number_at").unwrap().as_value().unwrap();
+    assert!(store.len() == 1);
+    assert!(store[0] == "-2");
+    let store = cli
+        .get_flag_store("number_at_opt")
+        .unwrap()
+        .as_value()
+        .unwrap();
+    assert!(store.len() == 1);
+    assert!(store[0] == "-2");
+    let store = cli.get_flag_store("float").unwrap().as_value().unwrap();
+    assert!(store.len() == 1);
+    assert!(store[0] == "-3.5");
 }
 
 #[test]

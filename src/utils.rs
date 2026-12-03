@@ -213,9 +213,29 @@ pub fn contains_whitespace(s: &str) -> bool {
 
 /// Check if an argument is a positional argument
 ///
-/// A positional argument is an argument that does not start with a dash
+/// A positional argument is an argument that does not start with a dash OR is a negative number if
+/// it does start with a dash.
 pub fn is_positional(arg: &str) -> bool {
-    !starts_with_dash(arg)
+    if starts_with_dash(arg) {
+        let mut is_neg_number = true;
+        let mut dot_found = false;
+        for char in arg.chars().skip(1) {
+            if !char.is_ascii_digit() {
+                if char == '.' {
+                    if !dot_found {
+                        dot_found = true;
+                    } else {
+                        is_neg_number = false;
+                    }
+                } else {
+                    is_neg_number = false;
+                }
+            }
+        }
+        is_neg_number
+    } else {
+        true
+    }
 }
 
 /// Get the arguments passed to the program
