@@ -32,7 +32,10 @@ impl<'a> CliBuilder<'a> {
     ///
     /// * `name` - The name of the program. May contain no whitespace and may not be empty
     #[expect(clippy::expect_used, reason = "Manual checked and constructed")]
-    pub fn new<S>(name: S) -> CliBuilder<'a> where S: Into<String> {
+    pub fn new<S>(name: S) -> CliBuilder<'a>
+    where
+        S: Into<String>,
+    {
         let help_flag = CliFlag::new("help")
             .with_flag_char('h')
             .with_short_about("Prints help information")
@@ -64,11 +67,10 @@ impl<'a> CliBuilder<'a> {
     ///
     /// # Note
     /// Only relevant for man pages. Not relevant for help output.
-    pub fn with_author_and_publish_date<S>(
-        mut self,
-        author: S,
-        publish_date: S,
-    ) -> Self where S: Into<String> {
+    pub fn with_author_and_publish_date<S>(mut self, author: S, publish_date: S) -> Self
+    where
+        S: Into<String>,
+    {
         self.author = author.into();
         self.publish_date = publish_date.into();
         self
@@ -229,7 +231,10 @@ impl<'a> CliBuilder<'a> {
     ///     .try_parse();
     /// assert!(cli.is_ok());
     /// ```
-    pub fn with_version<S>(mut self, version: S) -> Self where S: Into<String> {
+    pub fn with_version<S>(mut self, version: S) -> Self
+    where
+        S: Into<String>,
+    {
         self.version = Some(version.into());
         self
     }
@@ -252,7 +257,10 @@ impl<'a> CliBuilder<'a> {
     ///     .try_parse();
     /// assert!(cli.is_err()); // Not all required fields are set
     /// ```
-    pub fn with_about<S>(mut self, about: S) -> Self where S: Into<String> {
+    pub fn with_about<S>(mut self, about: S) -> Self
+    where
+        S: Into<String>,
+    {
         self.about = about.into();
         self
     }
