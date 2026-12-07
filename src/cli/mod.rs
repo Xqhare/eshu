@@ -71,7 +71,7 @@ impl<'a> Cli<'a> {
     #[must_use]
     #[inline]
     #[expect(clippy::new_ret_no_self, reason = "Builder pattern")]
-    pub fn new<S: Into<String>>(name: S) -> CliBuilder<'a> {
+    pub fn new<S>(name: S) -> CliBuilder<'a> where S: Into<String> {
         CliBuilder::new(name)
     }
     /// Get a reference to all held flags of the `Cli`.

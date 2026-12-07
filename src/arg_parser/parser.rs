@@ -303,7 +303,7 @@ pub fn parse_subcommand<'a>(
         let mut inner_cli = Cli::new(execute.name())
             .with_about(&about)
             .basic()
-            .with_version(&cli.version.clone().unwrap_or_else(|| "0.0.0".to_string()))
+            .with_version(cli.version.clone().unwrap_or_else(|| "0.0.0".to_string()))
             .with_global_flags(cli.global_flags.clone());
         for flag in execute.flags() {
             inner_cli = inner_cli.add_flag(flag.clone());

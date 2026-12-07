@@ -106,7 +106,7 @@ impl CliFlagBuilder {
     ///     .build(); // build ensures the entire flag built is valid (missing about text here)
     /// assert!(flag.is_err());
     /// ```
-    pub fn change_long_flag<S: Into<String>>(mut self, long_flag: S) -> CliFlagBuilder {
+    pub fn change_long_flag<S>(mut self, long_flag: S) -> CliFlagBuilder where S: Into<String> {
         self.long_flag = long_flag.into();
         self
     }
@@ -130,7 +130,7 @@ impl CliFlagBuilder {
     ///     .build(); // build ensures the entire flag built is valid (about text is all provided here)
     /// assert!(flag.is_ok());
     /// ```
-    pub fn with_about<S: Into<String>>(mut self, short_about: S, long_about: S) -> CliFlagBuilder {
+    pub fn with_about<S>(mut self, short_about: S, long_about: S) -> CliFlagBuilder where S: Into<String> {
         self.short_about = short_about.into();
         self.long_about = long_about.into();
         self
@@ -154,7 +154,7 @@ impl CliFlagBuilder {
     ///     .build(); // build ensures the entire flag built is valid (missing long about text here)
     /// assert!(flag.is_err());
     /// ```
-    pub fn with_short_about<S: Into<String>>(mut self, short_about: S) -> CliFlagBuilder {
+    pub fn with_short_about<S>(mut self, short_about: S) -> CliFlagBuilder where S: Into<String> {
         self.short_about = short_about.into();
         self
     }
@@ -177,7 +177,7 @@ impl CliFlagBuilder {
     ///     .build(); // build ensures the entire flag built is valid (missing short about text here)
     /// assert!(flag.is_err());
     /// ```
-    pub fn with_long_about<S: Into<String>>(mut self, long_about: S) -> CliFlagBuilder {
+    pub fn with_long_about<S>(mut self, long_about: S) -> CliFlagBuilder where S: Into<String> {
         self.long_about = long_about.into();
         self
     }

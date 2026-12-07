@@ -42,7 +42,7 @@ impl CliFlag {
     #[must_use]
     pub fn make_help(&self) -> String {
         let mut out = TermWriter::new(128);
-        make_flag(&self, &mut out);
+        make_flag(self, &mut out);
         out.buffer
     }
     /// Create a new flag using the builder

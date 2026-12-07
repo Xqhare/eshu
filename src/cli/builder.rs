@@ -32,7 +32,7 @@ impl<'a> CliBuilder<'a> {
     ///
     /// * `name` - The name of the program. May contain no whitespace and may not be empty
     #[expect(clippy::expect_used, reason = "Manual checked and constructed")]
-    pub fn new<S: Into<String>>(name: S) -> CliBuilder<'a> {
+    pub fn new<S>(name: S) -> CliBuilder<'a> where S: Into<String> {
         let help_flag = CliFlag::new("help")
             .with_flag_char('h')
             .with_short_about("Prints help information")
@@ -64,11 +64,11 @@ impl<'a> CliBuilder<'a> {
     ///
     /// # Note
     /// Only relevant for man pages. Not relevant for help output.
-    pub fn with_author_and_publish_date<S: Into<String>>(
+    pub fn with_author_and_publish_date<S>(
         mut self,
         author: S,
         publish_date: S,
-    ) -> Self {
+    ) -> Self where S: Into<String> {
         self.author = author.into();
         self.publish_date = publish_date.into();
         self
@@ -158,12 +158,14 @@ impl<'a> CliBuilder<'a> {
     /// Disabling auto execution will require the user to manually call `CliCommand::execute`.
     /// If enabled (default behavior), `CliCommand::execute` will be called automatically
     /// called when the subcommand is encountered during parsing
+    #[must_use]
     pub fn without_auto_execution(mut self) -> Self {
         self.auto_execution = false;
         self
     }
     /// Removes the requirement of having more flags than just the provided `help` and
     /// `version` ones.
+    #[must_use]
     pub fn basic(mut self) -> Self {
         self.basic = true;
         self
@@ -172,6 +174,7 @@ impl<'a> CliBuilder<'a> {
     ///
     /// Default behavior is to print an error message.
     /// Useful if you want to parse the arguments yourself in a different way
+    #[must_use]
     pub fn handle_unknown_args(mut self) -> Self {
         self.handle_unknown_args = true;
         self
@@ -185,6 +188,7 @@ impl<'a> CliBuilder<'a> {
     /// # Returns
     ///
     /// * `CliBuilder`
+    #[must_use]
     pub fn add_flag(mut self, flag: CliFlag) -> Self {
         self.flags.push(flag);
         self
@@ -225,7 +229,7 @@ impl<'a> CliBuilder<'a> {
     ///     .try_parse();
     /// assert!(cli.is_ok());
     /// ```
-    pub fn with_version<S: Into<String>>(mut self, version: S) -> Self {
+    pub fn with_version<S>(mut self, version: S) -> Self where S: Into<String> {
         self.version = Some(version.into());
         self
     }
@@ -248,7 +252,7 @@ impl<'a> CliBuilder<'a> {
     ///     .try_parse();
     /// assert!(cli.is_err()); // Not all required fields are set
     /// ```
-    pub fn with_about<S: Into<String>>(mut self, about: S) -> Self {
+    pub fn with_about<S>(mut self, about: S) -> Self where S: Into<String> {
         self.about = about.into();
         self
     }
@@ -264,6 +268,7 @@ impl<'a> CliBuilder<'a> {
     ///
     /// * `Cli`
     #[expect(clippy::print_stderr, reason = "Need to print to stderr")]
+    #[must_use]
     pub fn parse(self) -> Cli<'a> {
         match self.try_parse() {
             Ok(cli) => cli,
@@ -288,6 +293,7 @@ impl<'a> CliBuilder<'a> {
     /// * `Cli`
     ///
     #[expect(clippy::print_stderr, reason = "Need to print to stderr")]
+    #[must_use]
     pub fn parse_custom(self, params: Vec<String>) -> Cli<'a> {
         match self.try_parse_custom(params) {
             Ok(cli) => cli,
