@@ -90,9 +90,9 @@ struct Indentation {
     /// The amount of indentation per level
     pub amount: usize,
 }
-pub(crate) const BREAK: &str = "\n";
-pub(crate) const SECTION_BREAK: &str = "\n\n";
-pub(crate) const SPACE: &str = " ";
+pub(in crate) const BREAK: &str = "\n";
+pub(in crate) const SECTION_BREAK: &str = "\n\n";
+pub(in crate) const SPACE: &str = " ";
 
 /// Maximum text width the `help` message is displayed with. Cannot be changed.
 pub const MAX_HELP_TEXT_WIDTH: u16 = 90;
