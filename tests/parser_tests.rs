@@ -18,6 +18,30 @@ mod store;
 mod xff;
 
 #[test]
+fn aliased_subcmd() {
+    let eshu = Cli::new("testing")
+        .with_about("a")
+        .with_version("0")
+        .add_command(Rc::new(
+            CliCmd::new("struct")
+                .with_about("a", "  a ")
+                .add_flag(
+                    CliFlag::new("stfu")
+                        .with_about("a", "rewr")
+                        .build()
+                        .unwrap(),
+                )
+                .with_alias("alias")
+                .build()
+                .unwrap(),
+        ));
+    let t = eshu.try_parse_custom(vec!["testing".to_string(), "alias".to_string()]);
+    assert!(t.is_ok());
+    let t = t.unwrap();
+    assert!(t.is_subcommand_entered("struct"));
+}
+
+#[test]
 fn strays_cmds() {
     let eshu = Cli::new("testing")
         .with_about("a")

@@ -75,6 +75,11 @@ fn make_body(cli: &Cli, out: &mut TermWriter) {
 fn make_subcmd(cmd: &dyn CliCommand, global_flags: &[CliFlag], out: &mut TermWriter) {
     out.push_str(SPACE);
     out.push_str(&cmd.name());
+    if let Some(alias) = cmd.alias() {
+        out.push_str(SPACE);
+        out.push_str("Alias: ");
+        out.push_str(&alias);
+    }
     out.pad_to_column(1);
     out.wrap_text(&format!("{}\n{}", cmd.short_about(), cmd.long_about()), 1);
     out.push_str(BREAK);

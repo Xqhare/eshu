@@ -59,6 +59,8 @@ $ tool_name [-a] [-bC] [-d required_arg] [-e [optional_arg]] [-f=required_arg] [
 >
 > For example, `-ab -C=Argument` can be written as `-abC=Argument`.
 
+> [!note]
+> Each command can be given one (1!) alias. See the `CliCommand` documentation for more info.
 ### Always Available / in-Use Flags
 
 These flags will only print to `stdout` and exit.

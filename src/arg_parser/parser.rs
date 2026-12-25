@@ -293,6 +293,15 @@ pub fn parse_subcommand<'a>(
                 execute = Some(subcommand);
                 break;
             }
+        } else if let Some(alias) = subcommand.alias()
+            && alias.starts_with(arg)
+        {
+            if alias.len() > arg.len() {
+                partials.push(subcommand);
+            } else {
+                execute = Some(subcommand);
+                break;
+            }
         }
     }
     if partials.len() == 1 && execute.is_none() {

@@ -32,6 +32,13 @@ pub trait CliCommand<'c> {
     /// The name of the command
     /// May contain no whitespace and must be unique
     fn name(&self) -> String;
+    /// An alias for the command
+    /// May contain no whitespace and must be unique
+    ///
+    /// Only implement if you want to use an alias (Returns `None` by default == No alias)
+    fn alias(&self) -> Option<String> {
+        None
+    }
     /// The description of the command in short form.
     /// Should be short, one liner
     fn short_about(&self) -> String;
@@ -60,6 +67,7 @@ pub trait CliCommand<'c> {
 /// This struct is intended for simple flag grouping and subcommand grouping and internal testing
 pub struct CliCmd {
     name: String,
+    alias: Option<String>,
     short_about: String,
     long_about: String,
     flags: Vec<CliFlag>,
@@ -93,6 +101,7 @@ impl CliCmd {
             short_about: String::new(),
             long_about: String::new(),
             flags: Vec::new(),
+            alias: None,
             subcommands: Vec::new(),
         }
     }
@@ -106,6 +115,10 @@ impl CliCommand<'static> for CliCmd {
     #[inline]
     fn short_about(&self) -> String {
         self.short_about.clone()
+    }
+    #[inline]
+    fn alias(&self) -> Option<String> {
+        self.alias.clone()
     }
     #[inline]
     fn long_about(&self) -> String {
@@ -128,6 +141,7 @@ pub struct CliCmdBuilder {
     name: String,
     short_about: String,
     long_about: String,
+    alias: Option<String>,
     flags: Vec<CliFlag>,
     subcommands: Vec<Rc<dyn CliCommand<'static>>>,
 }
@@ -149,6 +163,12 @@ impl CliCmdBuilder {
     /// Add a subcommand to the command
     pub fn add_subcommand(mut self, subcommand: Rc<dyn CliCommand<'static>>) -> Self {
         self.subcommands.push(subcommand);
+        self
+    }
+
+    /// Add an alias for the command
+    pub fn with_alias<S: Into<String>>(mut self, alias: S) -> Self {
+        self.alias = Some(alias.into());
         self
     }
 
@@ -177,6 +197,7 @@ impl CliCmdBuilder {
         }
         Ok(CliCmd {
             name: self.name,
+            alias: self.alias,
             short_about: self.short_about,
             long_about: self.long_about,
             flags: self.flags,

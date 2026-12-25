@@ -18,4 +18,6 @@
     * Meaning: `--/port=696969` would print failure info BUT `--/port=6969` (all ok) would still not execute it (but return OK to the shell)
     * https://www.youtube.com/watch?v=0uTuKNwLg6w (title:  STEAL this idea if you're making a CLI app )
     * As for how? Two ways: give each flag a `check_flag(usr_input: str) -> bool` fn to implement? Same for subcommands?
-- [ ] (3) command and flag aliasing :: I have had several usecases for simple aliases for subcommands. Flags would probably benefit too
+- [/] (3) command and flag aliasing :: I have had several usecases for simple aliases for subcommands. Flags would probably benefit too
+    - [x] command alias
+    - [ ] flag alias
