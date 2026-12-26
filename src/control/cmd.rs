@@ -167,7 +167,10 @@ impl CliCmdBuilder {
     }
 
     /// Add an alias for the command
-    pub fn with_alias<S: Into<String>>(mut self, alias: S) -> Self {
+    pub fn with_alias<S>(mut self, alias: S) -> Self
+    where
+        S: Into<String>,
+    {
         self.alias = Some(alias.into());
         self
     }
