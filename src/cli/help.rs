@@ -76,7 +76,7 @@ fn make_subcmd(cmd: &dyn CliCommand, global_flags: &[CliFlag], out: &mut TermWri
     out.push_str(SPACE);
     out.push_str(&cmd.name());
     if let Some(alias) = cmd.alias() {
-        out.pad_to_column(2);
+        out.pad_to_column(1);
         out.push_str(SPACE);
         out.push_str("Alias: ");
         out.push_str(&alias);
