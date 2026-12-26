@@ -81,8 +81,8 @@ fn make_subcmd(cmd: &dyn CliCommand, global_flags: &[CliFlag], out: &mut TermWri
         out.push_str(&alias);
         out.push_str(SPACE);
     }
-    out.pad_to_column(1);
-    out.wrap_text(&format!("{}\n{}", cmd.short_about(), cmd.long_about()), 1);
+    out.pad_to_column(2);
+    out.wrap_text(&format!("{}\n{}", cmd.short_about(), cmd.long_about()), 2);
     out.push_str(BREAK);
     let local_flags: Vec<&CliFlag> = cmd
         .flags()
